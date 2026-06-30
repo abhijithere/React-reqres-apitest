@@ -9,13 +9,13 @@ import { toast } from 'react-toastify';
 
 function Home() {
   const [user, setuser] = useState([]);
-  const [page, setpage] = useState(0);
+  const [page, setpage] = useState(1); // Changed to 1-based indexing
   const [search, setSearch] = useState("");
 
   const btns = new Array(2).fill(1);
 
-  const changepage = (page) => {
-    setpage(page);
+  const changepage = (index) => { // Parameter renamed for clarity
+    setpage(index + 1); // Pass 1-based page number
   }
 
   useEffect(() => {
@@ -27,7 +27,8 @@ function Home() {
         setuser(data.data);
         localStorage.setItem("cachedUsers", JSON.stringify(data.data));
       } catch (error) {
-        toast.error("server error")
+        // Improved error message for better user feedback
+        toast.error(error.response?.data?.message || 'Failed to fetch users.');
       }
     }
 
@@ -50,7 +51,8 @@ function Home() {
               <Link to={`/user/${i.id}`} className='h-72 w-72 bg-gray-800 rounded-xl shadow-lg flex flex-col  justify-center items-center font-poppin cursor-pointer border-[1px] border-gray-700 hover:border-[2px] hover:border-teal-500 transition-all   duration-200 hover:bg-gray-900' id={i.id}>
                 <img src={i.avatar} className='h-40 rounded-full' />
                 <h className='mt-5 text-lg text-teal-500'>{i.first_name}</h>
-                <div className='text-sm text-gray-400' dangerouslySetInnerHTML={{ __html: i.email }} />
+                {/* Fixed XSS vulnerability: Displaying email as plain text */}
+                <div className='text-sm text-gray-400'>{i.email}</div>
               </Link>
             )
           })
