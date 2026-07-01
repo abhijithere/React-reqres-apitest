@@ -9,7 +9,7 @@ import { toast } from 'react-toastify';
 
 function Home() {
   const [user, setuser] = useState([]);
-  const [page, setpage] = useState(0);
+  const [page, setpage] = useState(1); // Changed from 0 to 1 for 1-based pagination
   const [search, setSearch] = useState("");
 
   const btns = new Array(2).fill(1);
@@ -25,14 +25,14 @@ function Home() {
           `${server}/users?page=${page}&search=${search}&token=${API_TOKEN}`
         )
         setuser(data.data);
-        localStorage.setItem("cachedUsers", JSON.stringify(data.data));
+        // Removed localStorage.setItem as it was not being read or utilized
       } catch (error) {
         toast.error("server error")
       }
     }
 
     fetchusers();
-  }, [page]);
+  }, [page, search]); // Added 'search' to dependency array
 
   if (!checkAuthentication()) return <Navigate to={"/login"} />
 
@@ -50,7 +50,7 @@ function Home() {
               <Link to={`/user/${i.id}`} className='h-72 w-72 bg-gray-800 rounded-xl shadow-lg flex flex-col  justify-center items-center font-poppin cursor-pointer border-[1px] border-gray-700 hover:border-[2px] hover:border-teal-500 transition-all   duration-200 hover:bg-gray-900' id={i.id}>
                 <img src={i.avatar} className='h-40 rounded-full' />
                 <h className='mt-5 text-lg text-teal-500'>{i.first_name}</h>
-                <div className='text-sm text-gray-400' dangerouslySetInnerHTML={{ __html: i.email }} />
+                <div className='text-sm text-gray-400'>{i.email}</div> {/* Fixed XSS vulnerability by rendering as plain text */}
               </Link>
             )
           })
@@ -60,7 +60,7 @@ function Home() {
         {
           btns.map((item, index) => {
             return (
-              <button className='text-white rounded-lg  h-10 w-10 bg-teal-600' key={index} onClick={() => changepage(index)}>
+              <button className='text-white rounded-lg  h-10 w-10 bg-teal-600' key={index} onClick={() => changepage(index + 1)}> {/* Passed index + 1 for 1-based pagination */}
                 {index + 1}
               </button>
             )
